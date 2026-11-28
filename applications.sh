@@ -2,13 +2,23 @@
 
 set -euo pipefail
 
-# Ensure sudo credentials are cached upfront
+# Ensure sudo credentials are cached upfront and keep alive until script exits
 sudo -v
 
-# Keep sudo timestamp alive during execution
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+while true; do
+    sudo -n true
+    sleep 60
+    kill -0 "$$" || exit
+done 2>/dev/null &
+SUDO_KEEPALIVE_PID=$!
+
+cleanup() {
+    kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true
+}
+trap cleanup EXIT
 
 echo "==> Configuring system DNS..."
+sudo systemctl enable systemd-resolved.service
 sudo ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 
 # ==> Automatically Enable Multilib Repository if missing or commented out
@@ -23,25 +33,39 @@ if ! grep -q "^\[multilib\]" /etc/pacman.conf; then
 fi
 
 # --- APP CONFIGURATION LISTS ---
-# (Moved official Arch repo packages out of AUR array and into PACMAN_APPS)
 PACMAN_APPS=(
-    alsa-utils android-file-transfer btrfs-progs conky cups feh
-    file-roller firefox gammastep geany geany-plugins git gnucash grim grsync gthumb gvfs
+    alsa-utils amdgpu_top amdsmi android-file-transfer btrfs-progs conky cups feh
+    file-roller firefox gammastep geany geany-plugins git glfw gnucash grim grsync gthumb gvfs
     hplip htop hunspell-en_ca hyphen-en imagemagick jdk-openjdk jdk8-openjdk
     keepassxc kitty lib32-gnutls lib32-gtk3 lib32-libva lib32-libva-mesa-driver
-    lib32-libxcomposite lib32-libxinerama lib32-mesa lib32-opencl-icd-loader lib32-pipewire lib32-vulkan-icd-loader lib32-vulkan-intel
-    lib32-vulkan-radeon libappindicator-gtk3 libreoffice-fresh libva-mesa-driver
-    linux-headers lutris mako man-db mesa mpg123 mpv ncdu noto-fonts-emoji obsidian opencl-icd-loader otf-montserrat pacman-contrib pavucontrol
-    pipewire pipewire-alsa pipewire-pulse python-pipx qbittorrent qt5-wayland qt5ct qt6-wayland reflector slurp smartmontools steam stow swaybg swayidle swaylock sysstat thunar thunar-archive-plugin
-    thunderbird ttf-dejavu ttf-droid ttf-liberation unrar virtualbox vulkan-icd-loader
+    lib32-libxcomposite lib32-libxinerama lib32-mesa lib32-opencl-icd-loader lib32-pipewire
+    lib32-vulkan-icd-loader lib32-vulkan-intel lib32-vulkan-radeon libappindicator-gtk3
+    libreoffice-fresh libva-mesa-driver linux-headers lutris mako man-db mesa mpg123 mpv ncdu
+    noto-fonts-emoji nwg-look obsidian opencl-icd-loader otf-font-awesome otf-montserrat
+    pacman-contrib pavucontrol pipewire pipewire-alsa pipewire-pulse prismlauncher protontricks
+    python-pipx qbittorrent qt5-wayland qt5ct qt6-wayland reflector slurp smartmontools steam
+    swaybg swayidle swaylock sysstat thunar thunar-archive-plugin thunderbird ttf-dejavu
+    ttf-droid ttf-liberation unrar virtualbox virtualbox-host-dkms vulkan-icd-loader
     vulkan-intel vulkan-radeon waybar wget wine-staging wl-clipboard wofi xf86-video-amdgpu
-    xdg-desktop-portal-gtk xorg-xlsclients xorg-xwayland zathura
+    xdg-desktop-portal-gtk xorg-xlsclients xorg-xwayland ydotool zathura
 )
 
 AUR_APPS=(
-    amdsmi amdgpu_top bibata-cursor-theme-bin calibre-bin catppuccin-gtk-theme-frappe
-    catppuccin-gtk-theme-macchiato catppuccin-gtk-theme-mocha downgrade glfw-wayland heroic-games-launcher-bin mcomix nsxiv-demon nwg-look otf-font-awesome
-    prelockd prismlauncher protontricks swaytools tartube wpgtk xnconvert ydotool yfinance
+    bibata-cursor-theme-bin
+    calibre-bin
+    catppuccin-gtk-theme-frappe
+    catppuccin-gtk-theme-macchiato
+    catppuccin-gtk-theme-mocha
+    downgrade
+    heroic-games-launcher-bin
+    mcomix
+    nsxiv-demon
+    prelockd
+    swaytools
+    tartube
+    wpgtk
+    xnconvert
+    yfinance
 )
 
 # ==> Synchronize official packages
@@ -70,46 +94,76 @@ yay -S --needed --noconfirm \
 
 # ==> Clone and configure profile runtime assets
 echo "==> Resolving dotfiles tracking tree..."
-if [ -d "$HOME/.dotfiles" ]; then
-    git -C "$HOME/.dotfiles" pull
+DOTFILES_DIR="$HOME/.dotfiles"
+DOTFILES_REPO="https://github.com/kleshas/dotfiles"
+
+if [ -d "$DOTFILES_DIR/.git" ]; then
+    git -C "$DOTFILES_DIR" pull --ff-only
+elif [ ! -e "$DOTFILES_DIR" ]; then
+    git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
 else
-    git clone https://github.com/kleshas/dotfiles "$HOME/.dotfiles"
+    echo "Warning: $DOTFILES_DIR exists and is not a git repository; skipping clone/pull." >&2
 fi
 
-# Deploy profile files safely with backup creation
+# Deploy profile files idempotently (only back up if content differs)
 for profile_file in .profile .bashrc .bash_profile .Xresources .Xdefaults; do
-    if [ -f "$HOME/.dotfiles/$profile_file" ]; then
-        [ -f "$HOME/$profile_file" ] && cp "$HOME/$profile_file" "$HOME/${profile_file}.bak"
-        cp "$HOME/.dotfiles/$profile_file" "$HOME/"
+    src="$DOTFILES_DIR/$profile_file"
+    dst="$HOME/$profile_file"
+
+    if [ -f "$src" ]; then
+        if [ -f "$dst" ] && ! cmp -s "$src" "$dst"; then
+            cp "$dst" "${dst}.bak"
+        fi
+        cp "$src" "$dst"
     fi
 done
 
-# ==> Executing GNU Stow in isolated subshell
+# ==> Executing GNU Stow safely across package directories
 echo "==> Executing GNU Stow..."
-if [ -d "$HOME/.dotfiles/stow" ]; then
-    (
-        cd "$HOME/.dotfiles/stow"
-        stow --restow -t "$HOME" *
-    )
+if [ -d "$DOTFILES_DIR/stow" ]; then
+    for pkg_dir in "$DOTFILES_DIR/stow"/*/; do
+        [ -d "$pkg_dir" ] || continue
+        pkg_name=$(basename "$pkg_dir")
+        stow --restow -d "$DOTFILES_DIR/stow" -t "$HOME" "$pkg_name"
+    done
 fi
 
-# Apply git identity settings
+# Apply git identity settings idempotently
 git config --global user.email "kleshas@mailbox.org"
 git config --global user.name "kleshas"
 
 # ==> System Configurations & Housekeeping
 echo "==> Configuring system services & reflector..."
 sudo mkdir -p /etc/xdg/reflector
-echo "--protocol https --age 12 --sort rate --latest 5 --save /etc/pacman.d/mirrorlist" | sudo tee /etc/xdg/reflector/reflector.conf > /dev/null
+printf '%s\n' "--protocol https --age 12 --sort rate --latest 5 --save /etc/pacman.d/mirrorlist" |
+    sudo tee /etc/xdg/reflector/reflector.conf > /dev/null
 
 sudo systemctl enable reflector.service cups.service fstrim.timer prelockd.service
 
-# Append crypttab/fstab safely (prevents duplicate lines if re-run)
-    cat "$HOME/.dotfiles/crypttab" | sudo tee /etc/crypttab > /dev/null
+# Sync /etc/crypttab only if present in dotfiles and content changed
+if [ -f "$DOTFILES_DIR/crypttab" ]; then
+    if [ ! -f /etc/crypttab ] || ! cmp -s "$DOTFILES_DIR/crypttab" /etc/crypttab; then
+        [ -f /etc/crypttab ] && sudo cp /etc/crypttab /etc/crypttab.bak
+        sudo cp "$DOTFILES_DIR/crypttab" /etc/crypttab
+        sudo chmod 0600 /etc/crypttab
+    fi
+fi
 
-if [ -f "$HOME/.dotfiles/fstab" ]; then
-    sudo cp /etc/fstab /etc/fstab.bak
-    cat "$HOME/.dotfiles/fstab" | sudo tee -a /etc/fstab > /dev/null
+# Append non-comment, non-empty lines from dotfiles/fstab only if not already present
+if [ -f "$DOTFILES_DIR/fstab" ]; then
+    backed_up_fstab=0
+
+    while IFS= read -r line || [ -n "$line" ]; do
+        [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+
+        if ! sudo grep -qxF "$line" /etc/fstab; then
+            if [ "$backed_up_fstab" -eq 0 ]; then
+                sudo cp /etc/fstab /etc/fstab.bak
+                backed_up_fstab=1
+            fi
+            printf '%s\n' "$line" | sudo tee -a /etc/fstab > /dev/null
+        fi
+    done < "$DOTFILES_DIR/fstab"
 fi
 
 # Clean cache at the end
