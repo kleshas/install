@@ -210,15 +210,6 @@ check_disk_safety() {
         die "The selected disk or one of its partitions is mounted."
     fi
 
-    local device_major_minor
-
-    while read -r device_major_minor; do
-        if swapon --noheadings --raw --output MAJ:MIN |
-            grep -Fxq "$device_major_minor"; then
-            die "An active swap device belongs to the selected disk."
-        fi
-    done < <(lsblk -nrpo MAJ:MIN "$INSTALL_DISK")
-
     if [[ -e "/dev/mapper/$MAPPER_NAME" ]]; then
         die "Mapper $MAPPER_NAME already exists."
     fi
@@ -267,6 +258,21 @@ collect_user_details() {
         warn "Invalid username. Use lowercase letters, digits, _ or -."
     done
 
+    while true; do
+        read -r -s -p "User password: " USER_PASSWORD
+        echo
+        read -r -s -p "Confirm user password: " confirm
+        echo
+
+        if [[ -z "$USER_PASSWORD" ]]; then
+            warn "Password cannot be empty."
+        elif [[ "$USER_PASSWORD" == "$confirm" ]]; then
+            unset confirm
+            break
+        else
+            warn "Passwords do not match."
+        fi
+
     echo
 
     while true; do
@@ -288,21 +294,6 @@ collect_user_details() {
     done
 
     echo
-
-    while true; do
-        read -r -s -p "User password: " USER_PASSWORD
-        echo
-        read -r -s -p "Confirm user password: " confirm
-        echo
-
-        if [[ -z "$USER_PASSWORD" ]]; then
-            warn "Password cannot be empty."
-        elif [[ "$USER_PASSWORD" == "$confirm" ]]; then
-            unset confirm
-            break
-        else
-            warn "Passwords do not match."
-        fi
 
         unset confirm
     done
