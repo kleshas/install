@@ -112,13 +112,8 @@ if [ -f "$HOME/.dotfiles/fstab" ]; then
     cat "$HOME/.dotfiles/fstab" | sudo tee -a /etc/fstab > /dev/null
 fi
 
-# Refresh LUKS discards
-sudo cryptsetup --allow-discards --persistent refresh root || echo "Note: Root drive bypass optimized or non-LUKS."
-
 # Clean cache at the end
 echo "==> Sweeping pacman cache..."
 sudo pacman -Sc --noconfirm
-
-pipx install pywalfox
 
 echo "==> Installation completely finished! System ready for restart."
