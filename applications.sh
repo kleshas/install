@@ -92,7 +92,7 @@ yay -S --needed --noconfirm \
     --answerupgrade None \
     "${AUR_APPS[@]}"
 
-# ==> Clone and configure profile runtime assets
+# ==> Clone and update dotfiles repository
 echo "==> Resolving dotfiles tracking tree..."
 DOTFILES_DIR="$HOME/.dotfiles"
 DOTFILES_REPO="https://github.com/kleshas/dotfiles"
@@ -105,27 +105,14 @@ else
     echo "Warning: $DOTFILES_DIR exists and is not a git repository; skipping clone/pull." >&2
 fi
 
-# Deploy profile files idempotently (only back up if content differs)
-for profile_file in .profile .bashrc .bash_profile .Xresources .Xdefaults; do
-    src="$DOTFILES_DIR/$profile_file"
-    dst="$HOME/$profile_file"
+# ==> Link dotfiles, ~/.config assets, and wpgtk templates
+echo "==> Linking dotfiles and configuration assets..."
+LINK_SCRIPT="$DOTFILES_DIR/.scripts/link-dotfiles.sh"
 
-    if [ -f "$src" ]; then
-        if [ -f "$dst" ] && ! cmp -s "$src" "$dst"; then
-            cp "$dst" "${dst}.bak"
-        fi
-        cp "$src" "$dst"
-    fi
-done
-
-# ==> Executing GNU Stow safely across package directories
-echo "==> Executing GNU Stow..."
-if [ -d "$DOTFILES_DIR/stow" ]; then
-    for pkg_dir in "$DOTFILES_DIR/stow"/*/; do
-        [ -d "$pkg_dir" ] || continue
-        pkg_name=$(basename "$pkg_dir")
-        stow --restow -d "$DOTFILES_DIR/stow" -t "$HOME" "$pkg_name"
-    done
+if [ -f "$LINK_SCRIPT" ]; then
+    bash "$LINK_SCRIPT" "$DOTFILES_DIR"
+else
+    echo "Warning: $LINK_SCRIPT not found; skipping symlink step." >&2
 fi
 
 # Apply git identity settings idempotently
