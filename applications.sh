@@ -42,8 +42,7 @@ PACMAN_APPS=(
     libreoffice-fresh linux-headers lutris mako man-db mesa mpg123 mpv ncdu
     noto-fonts-emoji nsxiv nwg-look obsidian opencl-icd-loader otf-font-awesome otf-montserrat
     pacman-contrib pavucontrol pipewire pipewire-alsa pipewire-pulse prismlauncher protontricks
-    python-pipx qbittorrent qt5-wayland qt5ct qt6-wayland reflector slurp smartmontools steam
-    swaybg swayidle swaylock sysstat thunar thunar-archive-plugin thunderbird ttf-dejavu
+    python-pipx qbittorrent qt5-wayland qt5ct qt6-wayland reflector slurp smartmontools steam sway swaybg swayidle swaylock sysstat thunar thunar-archive-plugin thunderbird ttf-dejavu
     ttf-droid ttf-liberation unrar virtualbox virtualbox-host-dkms vulkan-icd-loader vulkan-radeon waybar wget wine-staging wireplumber wl-clipboard wofi xdg-desktop-portal-gtk xorg-xlsclients xorg-xwayland ydotool zathura
 )
 
