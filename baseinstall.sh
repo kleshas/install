@@ -273,6 +273,9 @@ collect_user_details() {
             warn "Passwords do not match."
         fi
 
+        unset confirm
+    done
+
     echo
 
     while true; do
@@ -289,11 +292,6 @@ collect_user_details() {
         else
             warn "Passwords do not match."
         fi
-
-        unset confirm
-    done
-
-    echo
 
         unset confirm
     done
@@ -534,6 +532,7 @@ install_base() {
         nano
         base-devel
         smartmontools
+        iproute2
     )
 
     [[ -n "$microcode" ]] && packages+=("$microcode")
@@ -607,10 +606,10 @@ EOF
 useradd -m -G wheel -s /bin/bash "$TARGET_USER"
 
 # Sudo configuration
-cat > /etc/sudoers.d/10-wheel <<'SUDO'
+cat > /etc/sudoers.d/10-wheel <<EOF
 %wheel ALL=(ALL:ALL) ALL
-bhava ALL=(root) NOPASSWD: /usr/bin/smartctl, /usr/bin/ss
-SUDO
+$TARGET_USER ALL=(root) NOPASSWD: /usr/bin/smartctl, /usr/bin/ss
+EOF
 
 chmod 0440 /etc/sudoers.d/10-wheel
 visudo -cf /etc/sudoers
@@ -620,7 +619,8 @@ systemctl enable systemd-networkd
 systemctl enable systemd-resolved
 systemctl enable systemd-timesyncd
 
-ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+rm -f /etc/resolv.conf
+ln -s /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 
 cat > /etc/systemd/network/20-wired.network <<'NETWORK'
 [Match]
