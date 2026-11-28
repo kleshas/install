@@ -447,6 +447,7 @@ configure_encryption() {
 
     printf '%s' "$LUKS_PASSPHRASE" |
         cryptsetup open \
+            --allow-discards \
             --key-file=- \
             "$PART_ROOT" \
             "$MAPPER_NAME"
