@@ -38,14 +38,13 @@ PACMAN_APPS=(
     file-roller firefox gammastep geany geany-plugins git glfw gnucash grim grsync gthumb gvfs
     hplip htop hunspell-en_ca hyphen-en imagemagick jdk-openjdk jdk8-openjdk
     keepassxc kitty lib32-gnutls lib32-gtk3 lib32-libva lib32-libxcomposite lib32-libxinerama lib32-mesa lib32-opencl-icd-loader lib32-pipewire
-    lib32-vulkan-icd-loader lib32-vulkan-intel lib32-vulkan-radeon libappindicator-gtk3
+    lib32-vulkan-icd-loader lib32-vulkan-radeon libappindicator-gtk3
     libreoffice-fresh linux-headers lutris mako man-db mesa mpg123 mpv ncdu
     noto-fonts-emoji nsxiv nwg-look obsidian opencl-icd-loader otf-font-awesome otf-montserrat
     pacman-contrib pavucontrol pipewire pipewire-alsa pipewire-pulse prismlauncher protontricks
     python-pipx qbittorrent qt5-wayland qt5ct qt6-wayland reflector slurp smartmontools steam
     swaybg swayidle swaylock sysstat thunar thunar-archive-plugin thunderbird ttf-dejavu
-    ttf-droid ttf-liberation unrar virtualbox virtualbox-host-dkms vulkan-icd-loader
-    vulkan-intel vulkan-radeon waybar wget wine-staging wl-clipboard wofi xdg-desktop-portal-gtk xorg-xlsclients xorg-xwayland ydotool zathura
+    ttf-droid ttf-liberation unrar virtualbox virtualbox-host-dkms vulkan-icd-loader vulkan-radeon waybar wget wine-staging wireplumber wl-clipboard wofi xdg-desktop-portal-gtk xorg-xlsclients xorg-xwayland ydotool zathura
 )
 
 AUR_APPS=(
