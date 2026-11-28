@@ -14,7 +14,7 @@ IFS=$'\n\t'
 
 LOG_FILE="/tmp/arch-install.log"
 
-HOSTNAME="arch-$(date +%Y%m)"
+HOSTNAME="$(LC_ALL=C date +%Y-%b)"
 TIMEZONE="America/Vancouver"
 LOCALE="en_CA.UTF-8"
 
