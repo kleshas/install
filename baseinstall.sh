@@ -688,7 +688,7 @@ cat > /boot/loader/entries/arch.conf <<EOF
 title   Arch Linux
 linux   /vmlinuz-linux
 initrd  /initramfs-linux.img
-options rd.luks.name=$TARGET_UUID=$TARGET_MAPPER root=/dev/mapper/$TARGET_MAPPER rw quiet
+options rd.luks.name=$TARGET_UUID=$TARGET_MAPPER options rd.luks.options=$TARGET_UUID=discard root=/dev/mapper/$TARGET_MAPPER rw quiet
 EOF
 
 # Validate generated files
