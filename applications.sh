@@ -19,7 +19,7 @@ trap cleanup EXIT
 
 echo "==> Configuring system DNS..."
 sudo systemctl enable systemd-resolved.service
-sudo ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+sudo rm -f /etc/resolv.conf && sudo ln -s ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 
 # ==> Automatically Enable Multilib Repository if missing or commented out
 if ! grep -q "^\[multilib\]" /etc/pacman.conf; then
