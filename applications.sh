@@ -34,16 +34,46 @@ fi
 
 # --- APP CONFIGURATION LISTS ---
 PACMAN_APPS=(
-    alsa-utils amdgpu_top amdsmi android-file-transfer btrfs-progs conky cups feh
-    file-roller firefox gammastep geany geany-plugins git glfw gnucash grim grsync gthumb gvfs
-    hplip htop hunspell-en_ca hyphen-en imagemagick jdk-openjdk jdk8-openjdk
-    keepassxc kitty lib32-gnutls lib32-gtk3 lib32-libva lib32-libxcomposite lib32-libxinerama lib32-mesa lib32-opencl-icd-loader lib32-pipewire
-    lib32-vulkan-icd-loader lib32-vulkan-radeon libappindicator-gtk3
-    libreoffice-fresh linux-headers lutris mako man-db mesa mpg123 mpv ncdu
-    noto-fonts-emoji nsxiv nwg-look obsidian opencl-icd-loader otf-font-awesome otf-montserrat
-    pacman-contrib pavucontrol pipewire pipewire-alsa pipewire-pulse prismlauncher protontricks
-    python-pipx qbittorrent qt5-wayland qt5ct qt6-wayland reflector slurp smartmontools steam sway swaybg swayidle swaylock sysstat thunar thunar-archive-plugin thunderbird ttf-dejavu
-    ttf-droid ttf-liberation unrar virtualbox virtualbox-host-dkms vulkan-icd-loader vulkan-radeon waybar wget wine-staging wireplumber wl-clipboard wofi xdg-desktop-portal-gtk xorg-xlsclients xorg-xwayland ydotool zathura
+    # Wayland & Sway Desktop Environment
+    sway swaybg swayidle swaylock waybar wofi mako
+    gammastep grim slurp wl-clipboard ydotool
+    nwg-look qt5ct qt5-wayland qt6-wayland
+    xdg-desktop-portal-gtk xorg-xlsclients xorg-xwayland
+
+    # Audio (PipeWire)
+    pipewire pipewire-alsa pipewire-pulse wireplumber
+    alsa-utils pavucontrol
+
+    # Graphics, Drivers & Hardware Monitoring (AMD)
+    mesa vulkan-icd-loader vulkan-radeon opencl-icd-loader glfw
+    amdgpu_top amdsmi htop sysstat smartmontools
+
+    # 32-bit Libraries (Gaming & Compatibility)
+    lib32-gnutls lib32-gtk3 lib32-libva lib32-libxcomposite
+    lib32-libxinerama lib32-mesa lib32-opencl-icd-loader
+    lib32-pipewire lib32-vulkan-icd-loader lib32-vulkan-radeon
+
+    # Gaming & Emulation
+    steam lutris wine-staging protontricks prismlauncher
+
+    # File Management & Archiving
+    thunar thunar-archive-plugin gvfs file-roller unrar
+    android-file-transfer grsync ncdu
+
+    # Applications & Productivity
+    firefox thunderbird keepassxc libreoffice-fresh gnucash
+    obsidian zathura feh gthumb nsxiv mpv mpg123 qbittorrent
+
+    # Development, Virtualization & CLI Tools
+    git kitty geany geany-plugins jdk-openjdk jdk8-openjdk
+    python-pipx jq imagemagick wget
+    virtualbox virtualbox-host-dkms linux-headers
+
+    # System Utilities, Printing & Fonts
+    btrfs-progs conky cups hplip man-db pacman-contrib reflector
+    libappindicator-gtk3 hunspell-en_ca hyphen-en
+    noto-fonts-emoji otf-font-awesome otf-montserrat
+    ttf-dejavu ttf-droid ttf-liberation
 )
 
 AUR_APPS=(
