@@ -146,7 +146,7 @@ sudo mkdir -p /etc/xdg/reflector
 printf '%s\n' "--protocol https --age 12 --sort rate --latest 5 --save /etc/pacman.d/mirrorlist" |
     sudo tee /etc/xdg/reflector/reflector.conf > /dev/null
 
-sudo systemctl enable reflector.service cups.service fstrim.timer
+sudo systemctl enable reflector.timer cups.service fstrim.timer
 
 # Sync /etc/crypttab only if present in dotfiles and content changed
 if [ -f "$DOTFILES_DIR/crypttab" ]; then
