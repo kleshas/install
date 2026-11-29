@@ -549,15 +549,45 @@ install_base() {
 generate_fstab() {
     info "Generating fstab..."
 
-    genfstab -U /mnt > /mnt/etc/fstab
+    genfstab -U /mnt > "/mnt/etc/fstab"
 
-    grep -q '/boot' /mnt/etc/fstab || \
-        die "EFI mount entry missing from fstab."
+    local tmp_fstab
+    tmp_fstab=$(mktemp /mnt/etc/fstab.XXXXXX)
 
-    grep -q 'cryptroot' /mnt/etc/fstab || \
-        die "Encrypted root mount entry missing from fstab."
+    awk '
+        $2 == "/" {
+            if ($4 !~ /(^|,)noatime(,|$)/) {
+                $4 = ($4 == "defaults" || $4 == "") \
+                    ? "defaults,noatime" \
+                    : $4 ",noatime"
+            }
+        }
+        { print }
+    ' "/mnt/etc/fstab" > "$tmp_fstab" || {
+        rm -f "$tmp_fstab"
+        die "Failed to update fstab."
+    }
 
-    ok "fstab generated."
+    mv "$tmp_fstab" "/mnt/etc/fstab"
+    chmod 0644 "/mnt/etc/fstab"
+
+    findmnt --fstab --target / --tab-file /mnt/etc/fstab >/dev/null ||
+        die "Root mount entry (/) missing from fstab."
+
+    findmnt --fstab --target /boot --tab-file /mnt/etc/fstab >/dev/null ||
+        die "EFI mount entry (/boot) missing from fstab."
+
+    awk '
+        $2 == "/" && $4 ~ /(^|,)noatime(,|$)/ {
+            ok=1
+        }
+        END {
+            exit !ok
+        }
+    ' "/mnt/etc/fstab" ||
+        die "noatime was not configured for root filesystem."
+
+    ok "fstab generated with noatime."
 }
 
 # ------------------------------------------------------------
