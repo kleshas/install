@@ -82,11 +82,11 @@ AUR_APPS=(
     downgrade
     heroic-games-launcher-bin
     mcomix
+    python-yfinance
     swaytools
     tartube
     wpgtk
     xnconvert
-    yfinance
 )
 
 # ==> Synchronize official packages
