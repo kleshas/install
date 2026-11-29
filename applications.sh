@@ -18,7 +18,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "==> Configuring system DNS..."
-sudo systemctl enable systemd-resolved.service
+sudo systemctl enable --now systemd-resolved.service
 sudo rm -f /etc/resolv.conf && sudo ln -s ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 
 # ==> Automatically Enable Multilib Repository if missing or commented out
